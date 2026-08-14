@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriVibe</title>
+  
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NutriVibe">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥑</text></svg>">
+
+  <style>
+    :root {
+      --primary: #2ECC71;
+      --primary-dark: #27AE60;
+      --accent: #FF5E4D;
+      --bg: #12181F;
+      --card-bg: #1E2732;
+      --text: #FFFFFF;
+      --text-muted: #8B9EAF;
+      --border: #2C3847;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg);
+      position: relative;
+      padding: 20px;
+      padding-bottom: 90px;
+    }
+
+    .hero-banner {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(180deg, rgba(18,24,31,0) 0%, var(--bg) 100%), 
+                  url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=700') center/cover;
+      border-radius: 24px;
+      margin-bottom: 15px;
+      border: 1px solid var(--border);
+    }
+
+    .app-title { font-size: 32px; font-weight: 900; color: #FFF; text-align: center; }
+    .subtitle { color: var(--text-muted); font-size: 13px; text-align: center; margin-bottom: 25px; }
+
+    .basket-card {
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 24px;
+      padding: 20px 30px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(46, 204, 113, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .basket-card:active { transform: scale(0.95); }
+    .basket-icon { font-size: 45px; }
+
+    .counter-box {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .counter-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #FFF;
+      font-weight: bold;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .pills-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    
+    .pill {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      border-color: var(--primary);
+      background: rgba(46, 204, 113, 0.15);
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .btn-green {
+      background: var(--primary);
+      color: #FFF;
+      border: none;
+      width: 100%;
+      padding: 16px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .btn-orange {
+      background: var(--accent);
+      color: #FFF;
+      border: none;
+      width: 100%;
+      padding: 16px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .meal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ACCUEIL -->
+  <div id="step-landing">
+    <div class="hero-banner"></div>
+    <div style="font-size: 40px; text-align:center;">🥑</div>
+    <h1 class="app-title">NutriVibe</h1>
+    <p class="subtitle">Tes repas de la semaine en un instant</p>
+
+    <div class="basket-card" onclick="startApp()">
+      <div class="basket-icon">🛒</div>
+      <span style="font-weight: 800; font-size: 15px;">COMPOSER MES REPAS</span>
+    </div>
+  </div>
+
+  <!-- 1. FOYER & DÎNERS -->
+  <div id="step-foyer" class="hidden">
+    <h2 style="margin-bottom: 5px;">Qui mange à la maison ?</h2>
+    <p class="subtitle" style="text-align:left;">Ajuste le foyer et le nombre de repas.</p>
+
+    <div class="counter-box">
+      <div>
+        <strong>Adultes</strong>
+        <div style="font-size:12px; color:var(--text-muted);">Portions standard</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="counter-btn" onclick="updateCount('adultes', -1)">-</button>
+        <span id="val-adultes" style="font-weight:bold;">2</span>
+        <button type="button" class="counter-btn" onclick="updateCount('adultes', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="counter-box">
+      <div>
+        <strong>Enfants (-10 ans)</strong>
+        <div style="font-size:12px; color:var(--text-muted);">Demi-portions</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="counter-btn" onclick="updateCount('enfants', -1)">-</button>
+        <span id="val-enfants" style="font-weight:bold;">0</span>
+        <button type="button" class="counter-btn" onclick="updateCount('enfants', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="counter-box">
+      <div>
+        <strong>Dîners à planifier</strong>
+        <div style="font-size:12px; color:var(--text-muted);">Nombre de repas voulus</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button type="button" class="counter-btn" onclick="updateCount('diners', -1)">-</button>
+        <span id="val-diners" style="font-weight:bold;">7</span>
+        <button type="button" class="counter-btn" onclick="updateCount('diners', 1)">+</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-green" onclick="goToStep('step-magasin')">Continuer</button>
+  </div>
+
+  <!-- 2. MAGASIN -->
+  <div id="step-magasin" class="hidden">
+    <h2>Ton supermarché ?</h2>
+    <p class="subtitle" style="text-align:left;">Pour adapter les prix.</p>
+
+    <div class="pills-grid">
+      <div class="pill active" onclick="togglePill(this, true)">🛒 Leclerc</div>
+      <div class="pill" onclick="togglePill(this, true)">🛒 Carrefour</div>
+      <div class="pill" onclick="togglePill(this, true)">🛒 Intermarché</div>
+      <div class="pill" onclick="togglePill(this, true)">🛒 Super U</div>
+      <div class="pill" onclick="togglePill(this, true)">🛒 Lidl</div>
+      <div class="pill" onclick="togglePill(this, true)">🛒 Auchan</div>
+    </div>
+
+    <button type="button" class="btn-green" onclick="goToStep('step-budget')">Continuer</button>
+  </div>
+
+  <!-- 3. BUDGET -->
+  <div id="step-budget" class="hidden">
+    <h2>Ton budget global ?</h2>
+    <p class="subtitle" style="text-align:left;">Pour l'ensemble de tes repas.</p>
+
+    <div style="background:var(--card-bg); border-radius:18px; padding:20px; text-align:center; border:1px solid var(--border); margin-bottom:15px;">
+      <div style="font-size:32px; font-weight:bold; color:var(--primary);" id="budget-disp">60 €</div>
+      <input type="range" id="budget-range" min="30" max="200" value="60" style="width:100%; margin-top:10px; accent-color:var(--primary);" oninput="updateBudget(this.value)">
+    </div>
+
+    <button type="button" class="btn-green" onclick="goToStep('step-allergies')">Continuer</button>
+  </div>
+
+  <!-- 4. ALLERGIES -->
+  <div id="step-allergies" class="hidden">
+    <h2>Allergies ou exclusions ?</h2>
+    <p class="subtitle" style="text-align:left;">Sélectionne si besoin.</p>
+
+    <div class="pills-grid">
+      <div class="pill" onclick="togglePill(this, false)">🌾 Gluten</div>
+      <div class="pill" onclick="togglePill(this, false)">🥛 Lactose</div>
+      <div class="pill" onclick="togglePill(this, false)">🥚 Œufs</div>
+      <div class="pill" onclick="togglePill(this, false)">🥜 Arachides</div>
+      <div class="pill" onclick="togglePill(this, false)">🐟 Poisson</div>
+    </div>
+
+    <button type="button" class="btn-green" onclick="generateAndShowMeals()">Générer mes repas ✨</button>
+  </div>
+
+  <!-- 5. LISTE DES REPAS GÉNÉRÉS -->
+  <div id="step-semaine" class="hidden">
+    <h2>Tes repas générés 🥑</h2>
+    <p class="subtitle" style="text-align:left;" id="meals-summary">Voici tes plats :</p>
+    
+    <div id="meals-container"></div>
+
+    <button type="button" class="btn-orange" onclick="goToStep('step-foyer')">Reconfigurer</button>
+  </div>
+
+</div>
+
+<script>
+  var config = {
+    adultes: 2,
+    enfants: 0,
+    diners: 7,
+    budget: 60
+  };
+
+  var dbRecettes = [
+    "Poulet paprika & patates douces",
+    "Omelette épinards & feta",
+    "Pâtes au pesto de basilic & pignons",
+    "Gratin de courgettes & haché pur bœuf",
+    "Wrap poulet croquant & sauce yaourt",
+    "Riz sauté aux légumes & œuf au plat",
+    "Pavé de saumon grillé & riz basmati",
+    "Burger maison bœuf & cheddar fondant",
+    "Curry de pois chiches au lait de coco",
+    "Poêlée de gnocchis, tomates cerises & mozzarella"
+  ];
+
+  function startApp() {
+    goToStep('step-foyer');
+  }
+
+  function updateCount(key, delta) {
+    var minVal = (key === 'adultes' || key === 'diners') ? 1 : 0;
+    config[key] = Math.max(minVal, config[key] + delta);
+    var el = document.getElementById('val-' + key);
+    if (el) {
+      el.innerText = config[key];
+    }
+  }
+
+  function updateBudget(val) {
+    config.budget = parseInt(val, 10);
+    var disp = document.getElementById('budget-disp');
+    if (disp) {
+      disp.innerText = config.budget + ' €';
+    }
+  }
+
+  function togglePill(el, singleSelect) {
+    if (singleSelect && el.parentElement) {
+      var children = el.parentElement.children;
+      for (var i = 0; i < children.length; i++) {
+        children[i].classList.remove('active');
+      }
+      el.classList.add('active');
+    } else {
+      el.classList.toggle('active');
+    }
+  }
+
+  function generateAndShowMeals() {
+    var container = document.getElementById('meals-container');
+    var summary = document.getElementById('meals-summary');
+    
+    if (container && summary) {
+      container.innerHTML = '';
+      summary.innerText = config.diners + ' repas pour ' + config.adultes + ' adulte(s) et ' + config.enfants + ' enfant(s) (' + config.budget + '€ budget)';
+
+      for (var i = 0; i < config.diners; i++) {
+        var name = dbRecettes[i % dbRecettes.length];
+        var card = document.createElement('div');
+        card.className = 'meal-card';
+        card.innerHTML = 
+          '<div style="font-size:11px; color:var(--primary); font-weight:bold;">DÎNER ' + (i + 1) + '</div>' +
+          '<div style="font-weight:bold; font-size:15px; margin:4px 0;">' + name + '</div>' +
+          '<div style="font-size:12px; color:var(--text-muted);">⏱️ 15-20 min | Portions adaptées</div>';
+        container.appendChild(card);
+      }
+    }
+
+    goToStep('step-semaine');
+  }
+
+  function goToStep(stepId) {
+    var steps = ['step-landing', 'step-foyer', 'step-magasin', 'step-budget', 'step-allergies', 'step-semaine'];
+    for (var i = 0; i < steps.length; i++) {
+      var el = document.getElementById(steps[i]);
+      if (el) {
+        el.classList.add('hidden');
+      }
+    }
+    
+    var target = document.getElementById(stepId);
+    if (target) {
+      target.classList.remove('hidden');
+    }
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
